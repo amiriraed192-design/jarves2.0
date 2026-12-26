@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jarves</title>
+<style>body{background:#081321;color:#e2f1ff;font:16px system-ui;margin:0}main{max-width:820px;margin:40px auto;padding:20px}header{border:1px solid #28506a;border-radius:16px;padding:20px;background:#102338}h1{margin:0;color:#73ddff}small{color:#a0b8cc}#chat{height:48vh;overflow:auto;margin:20px 0}.msg{white-space:pre-wrap;background:#14283d;padding:14px;border-radius:12px;margin:10px 0}.me{margin-left:12%;background:#193a56}textarea,button{font:inherit;color:inherit;background:#102338;border:1px solid #31516b;border-radius:10px;padding:12px}textarea{width:100%;box-sizing:border-box;min-height:75px}button{cursor:pointer;background:#145678}label{display:block;margin:14px 0}</style></head>
+<body><main><header><h1>JARVES</h1><small>Assistant personnel · Ollama local</small></header>
+<label><input id="notes" type="checkbox"> Consulter mon dossier Obsidian configuré</label>
+<div id="chat" aria-live="polite"></div><form id="form"><textarea id="input" placeholder="Écris ton message…" required></textarea><button id="send">Envoyer</button></form>
+<script>
+const chat=document.querySelector('#chat'), form=document.querySelector('#form'), input=document.querySelector('#input'), send=document.querySelector('#send'), history=[];
+function show(text,me=false){const el=document.createElement('div');el.className='msg'+(me?' me':'');el.textContent=(me?'Moi · ':'Jarves · ')+text;chat.append(el);chat.scrollTop=chat.scrollHeight;}
+show('Bonjour ! Comment puis-je t’aider ?');
+form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;input.value='';show(text,true);history.push({role:'user',content:text});send.disabled=true;try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,notes:document.querySelector('#notes').checked})});const d=await r.json();if(!r.ok)throw Error(d.error);show(d.answer);history.push({role:'assistant',content:d.answer});}catch(err){show(err.message);history.pop();}finally{send.disabled=false;input.focus();}});
+</script></main></body></html>
